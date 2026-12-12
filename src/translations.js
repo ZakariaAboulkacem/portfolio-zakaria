@@ -176,7 +176,8 @@ export const translations = {
       send: 'Envoyer le message',
       sending: 'Envoi en cours…',
       sent: 'Merci pour ton message ! Si c’est le premier envoi, confirme l’adresse de réception dans l’e-mail de FormSubmit.',
-      error: 'L’envoi n’a pas fonctionné. Vérifie ta connexion et réessaie.'
+      error: 'FormSubmit n’a pas accepté l’envoi. Vérifie l’e-mail de confirmation du service, les spams et ta connexion, puis réessaie.',
+      timeout: 'Aucune confirmation après 20 secondes. Vérifie ta boîte de réception et les spams avant de renvoyer, pour éviter un doublon.'
     },
     footer: {
       copyright: '© {year} Zakaria Aboulkacem',
@@ -360,7 +361,8 @@ export const translations = {
       send: 'Send message',
       sending: 'Sending…',
       sent: 'Thanks for your message! For the first submission, confirm the receiving address using the email from FormSubmit.',
-      error: 'The message could not be sent. Check your connection and try again.'
+      error: 'FormSubmit did not accept the message. Check its confirmation email, your spam folder and connection, then try again.',
+      timeout: 'No confirmation after 20 seconds. Check your inbox and spam folder before resending to avoid a duplicate.'
     },
     footer: {
       copyright: '© {year} Zakaria Aboulkacem',
@@ -544,7 +546,8 @@ export const translations = {
       send: 'إرسال الرسالة',
       sending: 'جارٍ الإرسال…',
       sent: 'شكراً على رسالتك! عند الإرسال الأول، أكّد عنوان الاستلام عبر رسالة FormSubmit.',
-      error: 'تعذّر إرسال الرسالة. تحقق من اتصالك وحاول مجدداً.'
+      error: 'لم يقبل FormSubmit الرسالة. تحقق من رسالة تأكيد الخدمة ومجلد الرسائل غير المرغوب فيها واتصالك، ثم حاول مجدداً.',
+      timeout: 'لم يصل تأكيد بعد 20 ثانية. تحقق من صندوق الوارد والرسائل غير المرغوب فيها قبل إعادة الإرسال لتجنب التكرار.'
     },
     footer: {
       copyright: '© {year} زكريا أبو القاسم',

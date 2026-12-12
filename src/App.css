@@ -1171,6 +1171,30 @@ a,
   opacity: 0.72;
 }
 
+.form-submit.is-sending {
+  width: 54px;
+  min-width: 54px;
+  padding: 0;
+  justify-content: center;
+  color: #07111f;
+}
+
+.form-submit-spinner {
+  width: 21px;
+  height: 21px;
+  display: inline-block;
+  border: 2px solid rgba(7, 17, 31, 0.22);
+  border-top-color: #07111f;
+  border-radius: 50%;
+  animation: form-spinner 760ms linear infinite;
+}
+
+@keyframes form-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .form-status {
   margin: 0;
   font-size: 14px;
@@ -1806,6 +1830,10 @@ footer {
   .section-reveal {
     opacity: 1;
     transform: none;
+  }
+
+  .form-submit-spinner {
+    animation: none;
   }
 }
 

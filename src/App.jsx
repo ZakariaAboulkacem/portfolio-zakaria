@@ -27,6 +27,8 @@ const profile = {
     'Je conçois des applications web, des infrastructures cloud et des solutions de sécurité. J’aime transformer un besoin technique en solution claire, testable et sécurisée.'
 };
 
+const formSubmitEndpoint = 'https://formsubmit.co/ajax/503e4ba6fbe664a88f2256e81a661b58';
+
 const skills = [
   {
     title: 'Cybersécurité & réseaux',
@@ -820,21 +822,34 @@ function Contact() {
     const payload = Object.fromEntries(new FormData(form).entries());
     payload._replyto = payload.email;
     payload._subject = `Portfolio — ${payload.subject}`;
-    setSubmission({ status: 'sending', message: 'Envoi en cours…' });
+    setSubmission({ status: 'sending', message: '' });
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
+    const formBody = new URLSearchParams();
+
+    Object.entries(payload).forEach(([key, value]) => formBody.set(key, String(value)));
 
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
+      const response = await fetch(formSubmitEndpoint, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
           Accept: 'application/json'
         },
-        body: JSON.stringify(payload)
+        body: formBody.toString(),
+        signal: controller.signal
       });
-      const result = await response.json();
+      const responseText = await response.text();
+      let result;
+
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        throw new Error(`FormSubmit a renvoyé une réponse invalide (HTTP ${response.status}).`);
+      }
 
       if (!response.ok || !result || (result.success !== true && result.success !== 'true')) {
-        throw new Error('FormSubmit a refusé la demande.');
+        throw new Error(result?.message || `FormSubmit a refusé la demande (HTTP ${response.status}).`);
       }
 
       form.reset();
@@ -843,11 +858,15 @@ function Contact() {
         message: text.contact.sent
       });
     } catch (error) {
-      console.error('Échec de l’envoi du formulaire de contact.', error);
-      setSubmission({
-        status: 'error',
-        message: text.contact.error
+      console.error('Échec de l’envoi du formulaire de contact.', {
+        reason: error instanceof Error ? error.message : String(error)
       });
+      setSubmission({
+        status: error?.name === 'AbortError' ? 'timeout' : 'error',
+        message: error?.name === 'AbortError' ? text.contact.timeout : text.contact.error
+      });
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   }
 
@@ -882,10 +901,19 @@ function Contact() {
                 {text.contact.message}
                 <textarea name="message" rows="5" placeholder={text.contact.messagePlaceholder} required />
               </label>
-              <button className="button button-primary form-submit" type="submit" disabled={submission.status === 'sending'}>
-                <Send size={17} /> {submission.status === 'sending' ? text.contact.sending : text.contact.send}
+              <button
+                className={`button button-primary form-submit${submission.status === 'sending' ? ' is-sending' : ''}`}
+                type="submit"
+                disabled={submission.status === 'sending'}
+                aria-busy={submission.status === 'sending'}
+                aria-label={submission.status === 'sending' ? text.contact.sending : text.contact.send}
+              >
+                {submission.status === 'sending'
+                  ? <span className="form-submit-spinner" aria-hidden="true" />
+                  : <Send size={17} />}
+                {submission.status !== 'sending' && <span>{text.contact.send}</span>}
               </button>
-              {submission.message && (
+              {submission.message && submission.status !== 'sending' && (
                 <p className={`form-status form-status-${submission.status}`} role="status" aria-live="polite">
                   {submission.message}
                 </p>

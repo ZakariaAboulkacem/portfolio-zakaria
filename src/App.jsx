@@ -20,14 +20,13 @@ const profile = {
   role: 'Développeur Full Stack',
   specialization: 'Cybersécurité / Cloud / Intelligence artificielle',
   location: 'Casablanca, Maroc',
-  email: 'zakariaaboulkacem3@gmail.com',
   linkedin: 'https://www.linkedin.com/in/zakaria-aboulkacem-35466b2b9/',
   github: 'https://github.com/ZakariaAboulkacem',
   summary:
     'Je conçois des applications web, des infrastructures cloud et des solutions de sécurité. J’aime transformer un besoin technique en solution claire, testable et sécurisée.'
 };
 
-const formSubmitEndpoint = 'https://formsubmit.co/ajax/503e4ba6fbe664a88f2256e81a661b58';
+const formSubmitAction = 'https://formsubmit.co/503e4ba6fbe664a88f2256e81a661b58';
 
 const skills = [
   {
@@ -814,60 +813,24 @@ function CyberGame() {
 
 function Contact() {
   const { text } = useI18n();
-  const [submission, setSubmission] = useState({ status: 'idle', message: '' });
+  const [submission, setSubmission] = useState(() => ({
+    status: new URLSearchParams(window.location.search).get('contact') === 'sent' ? 'success' : 'idle',
+    message: ''
+  }));
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('contact') !== 'sent') return;
+
+    url.searchParams.delete('contact');
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+
+  function handleSubmit(event) {
     const form = event.currentTarget;
-    const payload = Object.fromEntries(new FormData(form).entries());
-    payload._replyto = payload.email;
-    payload._subject = `Portfolio — ${payload.subject}`;
+    form.elements.namedItem('_replyto').value = form.elements.namedItem('email').value;
+    form.elements.namedItem('_subject').value = `Portfolio — ${form.elements.namedItem('subject').value}`;
     setSubmission({ status: 'sending', message: '' });
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 45000);
-    const formBody = new URLSearchParams();
-
-    Object.entries(payload).forEach(([key, value]) => formBody.set(key, String(value)));
-
-    try {
-      const response = await fetch(formSubmitEndpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-          Accept: 'application/json'
-        },
-        body: formBody.toString(),
-        signal: controller.signal
-      });
-      const responseText = await response.text();
-      let result;
-
-      try {
-        result = JSON.parse(responseText);
-      } catch {
-        throw new Error(`FormSubmit a renvoyé une réponse invalide (HTTP ${response.status}).`);
-      }
-
-      if (!response.ok || !result || (result.success !== true && result.success !== 'true')) {
-        throw new Error(result?.message || `FormSubmit a refusé la demande (HTTP ${response.status}).`);
-      }
-
-      form.reset();
-      setSubmission({
-        status: 'success',
-        message: text.contact.sent
-      });
-    } catch (error) {
-      console.error('Échec de l’envoi du formulaire de contact.', {
-        reason: error instanceof Error ? error.message : String(error)
-      });
-      setSubmission({
-        status: 'error',
-        message: text.contact.error
-      });
-    } finally {
-      window.clearTimeout(timeoutId);
-    }
   }
 
   return (
@@ -882,7 +845,14 @@ function Contact() {
           </div>
 
           <div className="contact-panel">
-            <form className="contact-form" onSubmit={handleSubmit}>
+            <form className="contact-form" action={formSubmitAction} method="POST" onSubmit={handleSubmit}>
+              <input
+                type="hidden"
+                name="_next"
+                value={`${window.location.origin}${window.location.pathname}?contact=sent#contact`}
+              />
+              <input type="hidden" name="_replyto" value="" />
+              <input type="hidden" name="_subject" value="" />
               <div className="form-row">
                 <label>
                   {text.contact.name}
@@ -913,9 +883,9 @@ function Contact() {
                   : <Send size={17} />}
                 {submission.status !== 'sending' && <span>{text.contact.send}</span>}
               </button>
-              {submission.message && submission.status !== 'sending' && (
+              {(submission.message || submission.status === 'success') && submission.status !== 'sending' && (
                 <p className={`form-status form-status-${submission.status}`} role="status" aria-live="polite">
-                  {submission.message}
+                  {submission.status === 'success' ? text.contact.sent : submission.message}
                 </p>
               )}
             </form>

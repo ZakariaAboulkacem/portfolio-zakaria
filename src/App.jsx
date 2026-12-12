@@ -824,7 +824,7 @@ function Contact() {
     payload._subject = `Portfolio — ${payload.subject}`;
     setSubmission({ status: 'sending', message: '' });
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
+    const timeoutId = window.setTimeout(() => controller.abort(), 45000);
     const formBody = new URLSearchParams();
 
     Object.entries(payload).forEach(([key, value]) => formBody.set(key, String(value)));
@@ -862,8 +862,8 @@ function Contact() {
         reason: error instanceof Error ? error.message : String(error)
       });
       setSubmission({
-        status: error?.name === 'AbortError' ? 'timeout' : 'error',
-        message: error?.name === 'AbortError' ? text.contact.timeout : text.contact.error
+        status: 'error',
+        message: text.contact.error
       });
     } finally {
       window.clearTimeout(timeoutId);
